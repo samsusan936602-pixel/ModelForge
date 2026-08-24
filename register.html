@@ -1,0 +1,99 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register —ModelForge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%3E%3Cpath%20d=%27M12%202L2%207l10%205%2010-5-10-5z%27%20fill=%27%23FF6B00%27/%3E%3C/svg%3E">
+  <meta name="description" content="Create a ModelForge account for faster checkout.">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <main class="auth-layout">
+    <div class="auth-visual">
+      <div class="auth-visual-content">
+        <a href="index.html" class="logo" style="font-size:var(--fs-2xl);justify-content:center;margin-bottom:var(--space-xl)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:32px;height:32px"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          MODEL<span style="color:var(--accent)">FORGE</span>
+        </a>
+        <h2>Start Your Build Journey</h2>
+        <p>Create an account for faster checkout and order updates.</p>
+        <div style="display:flex;gap:var(--space-xl);justify-content:center;margin-top:var(--space-xl)">
+          <div><div style="font-family:var(--font-heading);font-size:var(--fs-2xl);color:var(--accent)">5K+</div><div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Builders</div></div>
+          <div><div style="font-family:var(--font-heading);font-size:var(--fs-2xl);color:var(--accent)">90+</div><div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Products</div></div>
+          <div><div style="font-family:var(--font-heading);font-size:var(--fs-2xl);color:var(--accent)">4.8</div><div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Rating</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-form-side">
+      <div class="auth-form-container">
+        <h1>Create Account</h1>
+        <p class="subtitle">Join the ModelForge community — faster checkout and order updates</p>
+        <form id="register-form" onsubmit="event.preventDefault(); handleRegister();">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-input" id="reg-name" placeholder="John Doe" required>
+            <div class="form-error">Name is required</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-input" id="reg-email" placeholder="you@example.com" required>
+            <div class="form-error">Please enter a valid email address</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-input" id="reg-password" placeholder="At least 8 characters" required>
+            <div class="form-error">Password must be at least 8 characters</div>
+            <div class="form-hint">Use at least 8 characters with letters and numbers</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password</label>
+            <input type="password" class="form-input" id="reg-confirm" placeholder="Re-enter password" required>
+            <div class="form-error">Passwords do not match</div>
+          </div>
+          <div class="form-group">
+            <label style="display:flex;align-items:flex-start;gap:var(--space-sm);font-size:var(--fs-sm);color:var(--text-secondary);cursor:pointer">
+              <input type="checkbox" required style="accent-color:var(--accent);margin-top:3px">
+              <span>I agree to the <a href="policies/terms.html" style="color:var(--accent)">Terms of Service</a> and <a href="policies/privacy.html" style="color:var(--accent)">Privacy Policy</a></span>
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
+        </form>
+        <p class="form-footer">Already have an account? <a href="login.html">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/animations.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    async function handleRegister() {
+      const data = {
+        name: document.getElementById('reg-name').value,
+        email: document.getElementById('reg-email').value,
+        password: document.getElementById('reg-password').value,
+        confirm: document.getElementById('reg-confirm').value
+      };
+      try {
+        await Auth.register(data);
+        Toast.show('Account created successfully!', 'success');
+        setTimeout(() => { window.location.href = 'index.html'; }, 800);
+      } catch (err) {
+        Toast.show(err.message, 'error');
+      }
+    }
+  </script>
+</main>
+</body>
+</html>
+

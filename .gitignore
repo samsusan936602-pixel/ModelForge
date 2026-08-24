@@ -1,0 +1,12 @@
+# Local browser automation state and generated visual-audit artifacts
+.playwright-cli/
+output/
+
+# Local development and OS artifacts
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db

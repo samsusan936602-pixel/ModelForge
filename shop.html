@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop — ModelForge</title>
+  <meta name="description" content="Shop precision tools, painting supplies, workspace gear, storage, and display solutions for model builders.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%3E%3Cpath%20d=%27M12%202L2%207l10%205%2010-5-10-5z%27%20fill=%27%23FF6B00%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+
+<main><div class="container" style="padding-top:90px">
+    <div class="breadcrumbs" id="shop-breadcrumbs">
+      <a href="index.html">Home</a>
+      <span>/</span>
+      <a href="shop.html">Shop</a>
+      <span class="current" id="breadcrumb-current"></span>
+    </div>
+
+    <div class="shop-header">
+      <div>
+        <h1 id="shop-title">All Products</h1>
+        <p class="text-secondary" id="shop-count">Loading...</p>
+      </div>
+      <div class="shop-toolbar">
+        <select class="form-select" id="sort-select" style="width:auto">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+          <option value="newest">Newest</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="shop-layout">
+      <aside class="shop-sidebar">
+        <div class="filter-group">
+          <h4>Categories</h4>
+          <div class="filter-list" id="category-filters"></div>
+        </div>
+        <div class="filter-group">
+          <h4>Price Range</h4>
+          <div class="price-range">
+            <input type="range" id="price-min" min="0" max="250" value="0" step="5">
+            <input type="range" id="price-max" min="0" max="250" value="250" step="5" style="margin-top:8px">
+            <div class="price-range-labels">
+              <span>Min: <span class="min-label" id="price-min-value">$0</span></span>
+              <span>Max: <span class="max-label" id="price-max-value">$250</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="filter-group">
+          <h4>Availability</h4>
+          <div class="filter-list">
+            <div class="filter-item">
+              <input type="checkbox" id="in-stock">
+              <label for="in-stock">In Stock Only</label>
+            </div>
+          </div>
+        </div>
+        <div class="filter-group">
+          <h4>Subcategory</h4>
+          <div class="filter-list" id="subcategory-filters"></div>
+        </div>
+      </aside>
+
+      <div class="products-grid" id="products-grid"></div>
+    </div>
+
+    <div class="pagination" id="pagination"></div>
+  </div></main>
+
+<div id="footer-slot"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/cart.js"></script>
+  <script src="assets/js/animations.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    let currentFilters = { sort: 'featured' };
+    let currentPage = 1;
+    const PAGE_SIZE = 12;
+    let allFilteredProducts = [];
+
+    function initShop() {
+      const params = new URLSearchParams(window.location.search);
+      const cat = params.get('category');
+      const sub = params.get('sub');
+      if (cat) currentFilters.category = cat;
+      if (sub) currentFilters.subcategory = sub;
+
+      renderCategoryFilters();
+      renderSubcategoryFilters();
+      applyFilters();
+
+      document.getElementById('sort-select').addEventListener('change', (e) => {
+        currentFilters.sort = e.target.value;
+        applyFilters();
+      });
+      document.getElementById('price-min').addEventListener('input', (e) => {
+        const minVal = parseInt(e.target.value);
+        const maxVal = parseInt(document.getElementById('price-max').value);
+        if (minVal > maxVal) { e.target.value = maxVal; return; }
+        document.getElementById('price-min-value').textContent = '$' + minVal;
+        currentFilters.minPrice = minVal;
+        applyFilters();
+      });
+      document.getElementById('price-max').addEventListener('input', (e) => {
+        const maxVal = parseInt(e.target.value);
+        const minVal = parseInt(document.getElementById('price-min').value);
+        if (maxVal < minVal) { e.target.value = minVal; return; }
+        document.getElementById('price-max-value').textContent = '$' + maxVal;
+        currentFilters.maxPrice = maxVal;
+        applyFilters();
+      });
+      document.getElementById('in-stock').addEventListener('change', (e) => {
+        currentFilters.inStock = e.target.checked;
+        applyFilters();
+      });
+    }
+
+    function renderCategoryFilters() {
+      const container = document.getElementById('category-filters');
+      const cats = Products.CATEGORIES;
+      container.innerHTML = cats.map(c => `
+        <div class="filter-item">
+          <input type="radio" name="category" id="cat-${c.id}" value="${c.id}" ${currentFilters.category === c.id ? 'checked' : ''}>
+          <label for="cat-${c.id}">${c.name}</label>
+        </div>
+      `).join('') + `
+        <div class="filter-item">
+          <input type="radio" name="category" id="cat-all" value="" ${!currentFilters.category ? 'checked' : ''}>
+          <label for="cat-all">All Categories</label>
+        </div>`;
+      container.querySelectorAll('input').forEach(input => {
+        input.addEventListener('change', (e) => {
+          if (e.target.value) currentFilters.category = e.target.value;
+          else delete currentFilters.category;
+          renderSubcategoryFilters();
+          applyFilters();
+          updateTitle();
+        });
+      });
+    }
+
+    function renderSubcategoryFilters() {
+      const container = document.getElementById('subcategory-filters');
+      if (!currentFilters.category) { container.innerHTML = '<p style="font-size:var(--fs-xs);color:var(--text-muted)">Select a category</p>'; return; }
+      const cat = Products.CATEGORIES.find(c => c.id === currentFilters.category);
+      if (!cat) { container.innerHTML = ''; return; }
+      container.innerHTML = cat.subcategories.map(s => `
+        <div class="filter-item">
+          <input type="checkbox" id="sub-${s.replace(/\s/g,'-')}" value="${s}" ${currentFilters.subcategory === s ? 'checked' : ''}>
+          <label for="sub-${s.replace(/\s/g,'-')}">${s}</label>
+        </div>
+      `).join('');
+      container.querySelectorAll('input').forEach(input => {
+        input.addEventListener('change', (e) => {
+          if (e.target.checked) currentFilters.subcategory = e.target.value;
+          else delete currentFilters.subcategory;
+          applyFilters();
+        });
+      });
+    }
+
+    function updateTitle() {
+      const title = document.getElementById('shop-title');
+      const count = document.getElementById('shop-count');
+      const breadcrumb = document.getElementById('breadcrumb-current');
+      if (currentFilters.category) {
+        const cat = Products.CATEGORIES.find(c => c.id === currentFilters.category);
+        title.textContent = cat ? cat.name : 'Shop';
+        if (breadcrumb) { breadcrumb.textContent = ' / ' + (cat ? cat.name : ''); }
+      } else {
+        title.textContent = 'All Products';
+        if (breadcrumb) { breadcrumb.textContent = ''; }
+      }
+    }
+
+    function applyFilters() {
+      allFilteredProducts = Products.filter(currentFilters);
+      document.getElementById('shop-count').textContent = `${allFilteredProducts.length} products`;
+      currentPage = 1;
+      renderPage();
+      updateTitle();
+    }
+
+    function renderPage() {
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageProducts = allFilteredProducts.slice(start, start + PAGE_SIZE);
+      Products.renderGrid('products-grid', pageProducts);
+      renderPagination();
+    }
+
+    function renderPagination() {
+      const container = document.getElementById('pagination');
+      if (!container) return;
+      const totalPages = Math.ceil(allFilteredProducts.length / PAGE_SIZE);
+      if (totalPages <= 1) { container.innerHTML = ''; return; }
+      let html = '';
+      if (currentPage > 1) html += '<a href="#" onclick="goToPage(' + (currentPage - 1) + ');return false">&laquo;</a>';
+      for (let i = 1; i <= totalPages; i++) {
+        html += '<a href="#" class="' + (i === currentPage ? 'active' : '') + '" onclick="goToPage(' + i + ');return false">' + i + '</a>';
+      }
+      if (currentPage < totalPages) html += '<a href="#" onclick="goToPage(' + (currentPage + 1) + ');return false">&raquo;</a>';
+      container.innerHTML = html;
+    }
+
+    function goToPage(page) {
+      currentPage = page;
+      renderPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { initShop(); });
+  </script>
+</body>
+</html>

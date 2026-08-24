@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bundles — ModelForge</title>
+  <meta name="description" content="Save more with ModelForge tool bundles. Complete kits for beginners and pros.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%3E%3Cpath%20d=%27M12%202L2%207l10%205%2010-5-10-5z%27%20fill=%27%23FF6B00%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+
+<main><div class="container" style="padding-top:90px">
+    <div class="bundles-hero" data-reveal>
+      <div class="section-header">
+        <div class="eyebrow">Save More</div>
+        <h1 style="font-size:var(--fs-5xl);margin-bottom:var(--space-md)">Tool Bundles</h1>
+        <p>Complete kits curated for every builder level. Save up to 38% vs buying individual tools.</p>
+      </div>
+    </div>
+
+    <div class="bundles-grid" id="bundles-grid"></div>
+  </div></main>
+
+<div id="footer-slot"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/cart.js"></script>
+  <script src="assets/js/animations.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const bundles = Products.findByCategory('bundles');
+      const container = document.getElementById('bundles-grid');
+      container.innerHTML = bundles.map(b => {
+        const savings = b.compareAt ? Math.round((1 - b.price / b.compareAt) * 100) : 0;
+        const oldPrice = b.compareAt ? `<span class="price-original">$${b.compareAt.toFixed(2)}</span>` : '';
+        return `
+        <div class="bundle-card" data-reveal>
+          <a href="product.html?id=${b.id}" class="bundle-card-image">
+            <img src="${b.images[0]}" alt="${b.name}" loading="lazy">
+            ${savings ? `<div class="save-badge">Save ${savings}%</div>` : ''}
+          </a>
+          <div class="bundle-card-content">
+            <div class="tag" style="margin-bottom:var(--space-sm)">${b.subcategory}</div>
+            <h3>${b.name}</h3>
+            <p>${b.description}</p>
+            ${b.features ? `<div class="bundle-includes">${b.features.map(f => `<span class="tag">${f}</span>`).join('')}</div>` : ''}
+            <div class="bundle-price-row">
+              <span class="price-current">$${b.price.toFixed(2)}</span>
+              ${oldPrice}
+            </div>
+            <a href="product.html?id=${b.id}" class="btn btn-primary btn-block">View Bundle</a>
+          </div>
+        </div>`;
+      }).join('');
+    });
+  </script>
+</body>
+</html>

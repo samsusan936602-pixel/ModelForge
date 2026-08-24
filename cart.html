@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart — ModelForge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%3E%3Cpath%20d=%27M12%202L2%207l10%205%2010-5-10-5z%27%20fill=%27%23FF6B00%27/%3E%3C/svg%3E">
+  <meta name="description" content="Your shopping cart at ModelForge.">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+
+<main><div class="container" style="padding-top:90px">
+    <div class="breadcrumbs">
+      <a href="index.html">Home</a>
+      <span>/</span>
+      <span class="current">Cart</span>
+    </div>
+    <h1 style="margin-bottom:var(--space-xl)">Your Cart</h1>
+
+    <div class="cart-layout">
+      <div id="cart-items"></div>
+      <div id="cart-summary" class="cart-summary">
+        <h3>Order Summary</h3>
+        <div class="summary-row"><span>Subtotal</span><span id="cart-subtotal">$0.00</span></div>
+        <div class="summary-row"><span>Shipping</span><span id="cart-shipping">$0.00</span></div>
+        <div class="summary-row"><span>Taxes calculated at order confirmation</span><span id="cart-tax">$0.00</span></div>
+        <div class="promo-input">
+          <input type="text" class="form-input" placeholder="Promo code">
+          <button class="btn btn-outline btn-sm" onclick="Toast.show('Invalid promo code','error')">Apply</button>
+        </div>
+        <div class="summary-row total"><span>Total</span><span class="amount" id="cart-total">$0.00</span></div>
+        <a href="checkout.html" class="btn btn-primary btn-block btn-lg" style="margin-top:var(--space-md)">Proceed to Checkout</a>
+        <a href="shop.html" class="btn btn-ghost btn-block" style="margin-top:var(--space-sm)">Continue Shopping</a>
+      </div>
+    </div>
+  </div></main>
+
+<div id="footer-slot"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/cart.js"></script>
+  <script src="assets/js/animations.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => { Cart.renderCartPage(); });
+  </script>
+</body>
+</html>
