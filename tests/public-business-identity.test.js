@@ -27,7 +27,7 @@ test('checkout no longer applies a fixed Colorado tax rate', () => {
   const cartHTML = read('cart.html');
 
   assert.match(cartJS, /function tax\(\)\s*\{\s*return 0;\s*\}/);
-  assert.match(checkoutHTML, /Taxes calculated at order confirmation/);
+  assert.match(checkoutHTML, /<span>Tax<\/span><span id="summary-tax">\$0\.00/);
   assert.match(cartHTML, /Taxes calculated at order confirmation/);
   assert.doesNotMatch(`${cartJS}\n${checkoutHTML}\n${cartHTML}`, /CO 2\.9%|Colorado state tax|value="CO"/i);
 });

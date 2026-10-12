@@ -129,13 +129,7 @@ const API = (function() {
 
     // ===== Orders =====
     async createOrder(orderData) {
-      const res = await request('/orders', {
-        method: 'POST',
-        body: JSON.stringify(orderData)
-      });
-      if (res) return res;
-      // Mock
-      return { id: 'ORD-' + Date.now(), status: 'pending', ...orderData };
+      throw new Error('Please complete secure checkout to create an order.');
     },
 
     async getOrders() {

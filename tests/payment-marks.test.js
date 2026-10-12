@@ -47,8 +47,7 @@ test('checkout credit card method shows Visa, Mastercard, and American Express',
   assert.match(html, /payment-icons\/visa\.svg/);
   assert.match(html, /payment-icons\/master\.svg/);
   assert.match(html, /payment-icons\/american_express\.svg/);
-  assert.match(html, /payment-icons\/paypal\.svg/);
-  assert.match(html, /payment-icons\/apple_pay\.svg/);
+  assert.doesNotMatch(html, /payment-method-label">(?:PayPal|Apple Pay)/);
 });
 
 test('footer styles define industrial plates and a four-item mobile wrap', () => {

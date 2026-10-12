@@ -8,7 +8,18 @@ const Cart = (function() {
 
   function get() {
     try {
-      return JSON.parse(localStorage.getItem(CART_KEY)) || [];
+      const items = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+      if (!Array.isArray(items)) return [];
+      // A saved cart is not a price quote: refresh prices when the catalog changes.
+      return items.map(item => {
+        const product = Products.findById(item.productId);
+        if (!product) return item;
+        const variant = item.variant && product.variants
+          ? product.variants.find(option => option.name === item.variant.name)
+          : null;
+        if (item.variant && !variant) return item; // Let checkout report an invalid option.
+        return { ...item, price: variant ? variant.price : product.price, variant: variant || null };
+      });
     } catch { return []; }
   }
 
